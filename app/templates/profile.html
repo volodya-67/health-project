@@ -7,26 +7,32 @@
 </div>
 
 <div class="row">
-    <!-- Блок графика -->
+    <!-- КАРТОЧКА КАЛОРИЙ -->
+    <div class="col-12 mb-4">
+        <div class="card bg-light border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <h5 class="text-muted">Суточная норма калорий</h5>
+                <h1 class="display-4 fw-bold text-success">{{ bmr }} ккал</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- ГРАФИК -->
     <div class="col-12 mb-4">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white">
-                <h4 class="mb-0">Динамика веса</h4>
-            </div>
+            <div class="card-header bg-white"><h4 class="mb-0">Динамика веса</h4></div>
             <div class="card-body">
                 <canvas id="weightChart" height="70"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Таблица истории -->
+    <!-- ТАБЛИЦА -->
     <div class="col-12">
         <div class="card shadow-sm border-0">
-            <div class="card-header bg-white">
-                <h4 class="mb-0">История замеров</h4>
-            </div>
+            <div class="card-header bg-white"><h4 class="mb-0">История замеров</h4></div>
             <div class="card-body p-0">
-                <table class="table table-hover mb-0 text-center">
+                <table class="table table-hover mb-0 text-center align-middle">
                     <thead class="table-light">
                         <tr>
                             <th>Дата</th>
@@ -34,7 +40,8 @@
                             <th>ИМТ</th>
                             <th>Давление</th>
                             <th>Шаги</th>
-                            <th>Статус</th>
+                            <th>Вода</th>
+                            <th>Действие</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -45,22 +52,13 @@
                             <td><strong class="text-success">{{ r.bmi }}</strong></td>
                             <td>{{ r.blood_pressure or '—' }}</td>
                             <td>{{ r.steps }}</td>
+                            <td>{{ r.water_ml }} мл</td>
                             <td>
-                                {% if r.bmi < 18.5 %}
-                                    <span class="badge bg-warning text-dark">Дефицит</span>
-                                {% elif r.bmi < 25 %}
-                                    <span class="badge bg-success">Норма</span>
-                                {% elif r.bmi < 30 %}
-                                    <span class="badge bg-warning text-dark">Избыток</span>
-                                {% else %}
-                                    <span class="badge bg-danger">Ожирение</span>
-                                {% endif %}
+                                <a href="/delete-health/{{ r.id }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Удалить?')">✕</a>
                             </td>
                         </tr>
                         {% else %}
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Записей пока нет.</td>
-                        </tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Записей пока нет.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -72,34 +70,21 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const rawData = {{ chart_data | safe }};
-    
     if (rawData && rawData.length > 0) {
         const labels = rawData.map((item, index) => 'Замер ' + (index + 1));
         const weights = rawData.map(item => item.weight);
-
         const ctx = document.getElementById('weightChart').getContext('2d');
         new Chart(ctx, {
             type: 'line',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Вес (кг)',
-                    data: weights,
-                    borderColor: '#198754',
-                    backgroundColor: 'rgba(25, 135, 84, 0.2)',
-                    borderWidth: 3,
-                    tension: 0.3,
-                    fill: true,
-                    pointBackgroundColor: '#198754',
-                    pointRadius: 6
+                    label: 'Вес (кг)', data: weights, borderColor: '#198754',
+                    backgroundColor: 'rgba(25, 135, 84, 0.2)', borderWidth: 3,
+                    tension: 0.3, fill: true, pointBackgroundColor: '#198754', pointRadius: 6
                 }]
             },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: { display: false }
-                }
-            }
+            options: { responsive: true, plugins: { legend: { display: false } } }
         });
     }
 </script>
