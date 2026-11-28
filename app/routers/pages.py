@@ -17,6 +17,7 @@ def _get_user_from_cookie(request: Request, db: Session):
     if not token:
         return None
     from app.security import decode_access_token
+
     payload = decode_access_token(token)
     if not payload:
         return None
@@ -24,8 +25,56 @@ def _get_user_from_cookie(request: Request, db: Session):
 
 
 @router.get("/", response_class=HTMLResponse)
-def page_index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+def page_index(request: Request, db: Session = Depends(get_db)):
+    # Получаем пользователя из куки
+    user = _get_user_from_cookie(request, db)
+    last_record = None
+    if user:
+        # Ищем его последнюю запись
+        last_record = (
+            db.query(HealthRecord)
+            .filter(HealthRecord.user_id == user.id)
+            .order_by(HealthRecord.date.desc())
+            .first()
+        )
+
+    return templates.TemplateResponse(
+        "index.html", {"request": request, "user": user, "last_record": last_record}
+    )
+
+
+@router.post("/add-health")
+def page_add_health(
+    request: Request,
+    weight: float = Form(...),
+    height: float = Form(...),
+    blood_pressure: str = Form(None),
+    steps: int = Form(0),
+    db: Session = Depends(get_db),
+):
+    user = _get_user_from_cookie(request, db)
+    if not user:
+        return RedirectResponse(url="/login-page", status_code=303)
+
+    # Считаем ИМТ (вес / рост в квадрате)
+    height_m = height / 100.0
+    bmi = round(weight / (height_m * height_m), 2)
+
+    from datetime import date
+
+    record = HealthRecord(
+        user_id=user.id,
+        date=date.today(),
+        weight=weight,
+        height=height,
+        bmi=bmi,
+        blood_pressure=blood_pressure,
+        steps=steps,
+    )
+    db.add(record)
+    db.commit()
+
+    return RedirectResponse(url="/", status_code=303)
 
 
 @router.get("/catalog", response_class=HTMLResponse)
@@ -66,7 +115,9 @@ def page_product(product_id: int, request: Request, db: Session = Depends(get_db
     product = db.query(Product).filter(Product.id == product_id).first()
     if not product:
         return HTMLResponse("<h1>Товар не найден</h1>", status_code=404)
-    return templates.TemplateResponse("product.html", {"request": request, "product": product})
+    return templates.TemplateResponse(
+        "product.html", {"request": request, "product": product}
+    )
 
 
 @router.get("/login-page", response_class=HTMLResponse)
@@ -135,12 +186,32 @@ def page_profile(request: Request, db: Session = Depends(get_db)):
     if not user:
         return RedirectResponse(url="/login-page", status_code=303)
 
-    orders = db.query(Order).filter(Order.user_id == user.id).order_by(Order.created_at.desc()).all()
-    records = db.query(HealthRecord).filter(HealthRecord.user_id == user.id).order_by(HealthRecord.date.desc()).all()
+    orders = (
+        db.query(Order)
+        .filter(Order.user_id == user.id)
+        .order_by(Order.created_at.desc())
+        .all()
+    )
+    records = (
+        db.query(HealthRecord)
+        .filter(HealthRecord.user_id == user.id)
+        .order_by(HealthRecord.date.desc())
+        .all()
+    )
+
+    # Преобразуем данные для графика (чтобы не было ошибки Decimal)
+    chart_data = [{"date": str(r.date), "weight": float(r.weight)} for r in records]
+    chart_data.reverse()  # переворачиваем, чтобы график шел слева направо
 
     return templates.TemplateResponse(
         "profile.html",
-        {"request": request, "user": user, "orders": orders, "records": records},
+        {
+            "request": request,
+            "user": user,
+            "orders": orders,
+            "records": records,
+            "chart_data": chart_data,  # <-- передаем подготовленные данные
+        },
     )
 
 

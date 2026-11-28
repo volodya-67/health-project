@@ -1,47 +1,69 @@
 {% extends "base.html" %}
-{% block title %}Личный кабинет · Health Shop{% endblock %}
+{% block title %}Мой профиль · Health System{% endblock %}
 {% block content %}
-<h2 class="mb-4">Личный кабинет: {{ user.full_name }}</h2>
-<p class="text-muted">Email: {{ user.email }} · Роль: {{ user.role }}</p>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Личный кабинет</h2>
+    <span class="badge bg-success fs-6">{{ user.full_name }} ({{ user.email }})</span>
+</div>
 
 <div class="row">
-    <div class="col-md-6">
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <h4>История заказов</h4>
-                {% for o in orders %}
-                <div class="border rounded p-2 mb-2">
-                    <div><strong>Заказ №{{ o.id }}</strong> — {{ o.total }} ₸ — <span class="badge bg-info">{{ o.status }}</span></div>
-                    <ul class="mb-0">
-                        {% for item in o.items %}
-                        <li>{{ item.product.name }} × {{ item.quantity }} = {{ item.price_at_purchase }} ₸</li>
-                        {% endfor %}
-                    </ul>
-                </div>
+    <div class="col-md-4">
+        <!-- Блок статистики -->
+        <div class="card shadow-sm mb-4 border-success">
+            <div class="card-header bg-success text-white">Текущий статус</div>
+            <div class="card-body text-center">
+                {% if records %}
+                    <h5>Последний замер: {{ records[0].date }}</h5>
+                    <div class="display-4 fw-bold text-success my-2">{{ records[0].bmi }}</div>
+                    <p class="text-muted mb-0">ИМТ (Индекс массы тела)</p>
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>{{ records[0].weight }}</strong> <br><small class="text-muted">Вес (кг)</small>
+                        </div>
+                        <div class="col-6">
+                            <strong>{{ records[0].height }}</strong> <br><small class="text-muted">Рост (см)</small>
+                        </div>
+                    </div>
                 {% else %}
-                <p class="text-muted">Заказов пока нет.</p>
-                {% endfor %}
+                    <p class="text-muted">Нет данных для отображения.</p>
+                {% endif %}
             </div>
         </div>
     </div>
 
-    <div class="col-md-6">
+    <div class="col-md-8">
+        <!-- Таблица истории -->
         <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <h4>Дневник здоровья</h4>
-                <table class="table table-sm">
-                    <thead><tr><th>Дата</th><th>Вес</th><th>Рост</th><th>ИМТ</th><th>Шаги</th></tr></thead>
+            <div class="card-header bg-white">
+                <h4 class="mb-0">История показателей</h4>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата</th>
+                            <th>Вес</th>
+                            <th>Рост</th>
+                            <th>ИМТ</th>
+                            <th>Давление</th>
+                            <th>Шаги</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         {% for r in records %}
                         <tr>
                             <td>{{ r.date }}</td>
-                            <td>{{ r.weight }}</td>
-                            <td>{{ r.height }}</td>
-                            <td><strong>{{ r.bmi }}</strong></td>
+                            <td>{{ r.weight }} кг</td>
+                            <td>{{ r.height }} см</td>
+                            <td><strong class="text-success">{{ r.bmi }}</strong></td>
+                            <td>{{ r.blood_pressure or '—' }}</td>
                             <td>{{ r.steps }}</td>
                         </tr>
                         {% else %}
-                        <tr><td colspan="5" class="text-muted">Записей пока нет.</td></tr>
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Записей пока нет. <a href="/">Добавьте первый замер</a>.</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -49,4 +71,59 @@
         </div>
     </div>
 </div>
+
+<!-- Блок графика -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Динамика изменения веса</h4>
+            </div>
+            <div class="card-body">
+                <canvas id="weightChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипт построения графика -->
+<script>
+    // Получаем подготовленные данные из Python
+    const chartData = {{ chart_data|tojson }};
+    
+    // Разделяем на два массива: даты и вес
+    const labels = chartData.map(item => item.date);
+    const weights = chartData.map(item => item.weight);
+
+    const ctx = document.getElementById('weightChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Вес (кг)',
+                data: weights,
+                borderColor: 'rgb(25, 135, 84)',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                borderWidth: 2,
+                tension: 0.3,
+                fill: true,
+                pointBackgroundColor: 'rgb(25, 135, 84)',
+                pointRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: false,
+                    title: { display: true, text: 'Вес (кг)' }
+                }
+            }
+        }
+    });
+</script>
 {% endblock %}

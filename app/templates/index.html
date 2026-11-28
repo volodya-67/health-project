@@ -1,14 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Главная · Health Shop{% endblock %}
+{% block title %}Мой дневник здоровья{% endblock %}
 {% block content %}
-<div class="p-5 bg-white rounded shadow-sm">
-    <h1 class="mb-3">Добро пожаловать в Health Shop!</h1>
-    <p class="lead">
-        Интернет-магазин товаров и программ для здорового образа жизни.
-        Здесь вы можете приобрести фитнес-трекеры, тренажёры, программы тренировок
-        и вести личный дневник показателей здоровья.
-    </p>
-    <a href="/catalog" class="btn btn-success btn-lg">Перейти в каталог</a>
-    <a href="/docs" class="btn btn-outline-secondary btn-lg">API (Swagger)</a>
+<div class="row">
+    <div class="col-md-7">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="mb-3">Добавить показатели за сегодня</h3>
+                <form method="post" action="/add-health">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label">Вес (кг)</label>
+                            <input type="number" step="0.1" name="weight" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Рост (см)</label>
+                            <input type="number" step="0.1" name="height" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Давление (например 120/80)</label>
+                            <input type="text" name="blood_pressure" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Шаги</label>
+                            <input type="number" name="steps" class="form-control" value="0">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success mt-3 w-100">Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4>Ваш последний ИМТ</h4>
+                {% if last_record %}
+                    <h1 class="display-4 text-success">{{ last_record.bmi }}</h1>
+                    <p>Вес: {{ last_record.weight }} кг, Рост: {{ last_record.height }} см</p>
+                    <p class="text-muted">Дата: {{ last_record.date }}</p>
+                {% else %}
+                    <p class="text-muted">Записей пока нет. Добавьте первую!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
