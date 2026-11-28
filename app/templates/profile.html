@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет · Health Shop{% endblock %}
+{% block content %}
+<h2 class="mb-4">Личный кабинет: {{ user.full_name }}</h2>
+<p class="text-muted">Email: {{ user.email }} · Роль: {{ user.role }}</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4>История заказов</h4>
+                {% for o in orders %}
+                <div class="border rounded p-2 mb-2">
+                    <div><strong>Заказ №{{ o.id }}</strong> — {{ o.total }} ₸ — <span class="badge bg-info">{{ o.status }}</span></div>
+                    <ul class="mb-0">
+                        {% for item in o.items %}
+                        <li>{{ item.product.name }} × {{ item.quantity }} = {{ item.price_at_purchase }} ₸</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% else %}
+                <p class="text-muted">Заказов пока нет.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h4>Дневник здоровья</h4>
+                <table class="table table-sm">
+                    <thead><tr><th>Дата</th><th>Вес</th><th>Рост</th><th>ИМТ</th><th>Шаги</th></tr></thead>
+                    <tbody>
+                        {% for r in records %}
+                        <tr>
+                            <td>{{ r.date }}</td>
+                            <td>{{ r.weight }}</td>
+                            <td>{{ r.height }}</td>
+                            <td><strong>{{ r.bmi }}</strong></td>
+                            <td>{{ r.steps }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-muted">Записей пока нет.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

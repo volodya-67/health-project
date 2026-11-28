@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} · Health Shop{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-body">
+        <h2>{{ product.name }}</h2>
+        <p class="text-muted">{{ product.description or '' }}</p>
+        <p class="fs-3 fw-bold text-success">{{ product.price }} ₸</p>
+        <p>На складе: {{ product.stock }} шт.</p>
+        <p><small class="text-muted">Категория ID: {{ product.category_id or '—' }}</small></p>
+        <a href="/catalog" class="btn btn-secondary">← Назад в каталог</a>
+    </div>
+</div>
+{% endblock %}
