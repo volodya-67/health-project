@@ -3,35 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Health Shop{% endblock %}</title>
+    <title>{% block title %}Health System{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/">🏋️ Health System</a>
         <div class="navbar-nav ms-auto">
-            <a class="nav-link" href="/">Дневник</a>
-            <a class="nav-link" href="/catalog">Программы</a>
             {% if request.cookies.get('access_token') %}
+                <a class="nav-link" href="/">Дневник</a>
                 <a class="nav-link" href="/profile">Мой профиль</a>
+                <a class="nav-link" href="/catalog">Каталог программ</a>
                 <a class="nav-link text-warning" href="/logout">Выйти</a>
             {% else %}
                 <a class="nav-link" href="/login-page">Вход</a>
                 <a class="nav-link" href="/register-page">Регистрация</a>
             {% endif %}
-        </div>  
+        </div>
+    </div>
 </nav>
 
-<main class="container my-4">
+<main class="container">
     {% block content %}{% endblock %}
 </main>
 
-<footer class="text-center text-muted py-3">
+<footer class="text-center text-muted py-4 mt-5 border-top">
     Курсовая работа · Система контроля массы тела и показателей здоровья
 </footer>
-
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Добавляем библиотеку для графиков -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 </html>

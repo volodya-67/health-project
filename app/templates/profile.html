@@ -88,42 +88,29 @@
 
 <!-- Скрипт построения графика -->
 <script>
-    // Получаем подготовленные данные из Python
-    const chartData = {{ chart_data|tojson }};
+    const chartData = {{ chart_data | safe }};
     
-    // Разделяем на два массива: даты и вес
-    const labels = chartData.map(item => item.date);
-    const weights = chartData.map(item => item.weight);
+    if (chartData.length > 0) {
+        const labels = chartData.map(item => item.date);
+        const weights = chartData.map(item => item.weight);
 
-    const ctx = document.getElementById('weightChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Вес (кг)',
-                data: weights,
-                borderColor: 'rgb(25, 135, 84)',
-                backgroundColor: 'rgba(25, 135, 84, 0.1)',
-                borderWidth: 2,
-                tension: 0.3,
-                fill: true,
-                pointBackgroundColor: 'rgb(25, 135, 84)',
-                pointRadius: 5
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { display: false }
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Вес (кг)',
+                    data: weights,
+                    borderColor: 'rgb(25, 135, 84)',
+                    backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                }]
             },
-            scales: {
-                y: {
-                    beginAtZero: false,
-                    title: { display: true, text: 'Вес (кг)' }
-                }
-            }
-        }
-    });
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
 </script>
 {% endblock %}
