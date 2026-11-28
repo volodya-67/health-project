@@ -1,23 +1,31 @@
 {% extends "base.html" %}
 {% block title %}Каталог программ{% endblock %}
 {% block content %}
-<h2 class="mb-4">Каталог программ и планов</h2>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Каталог программ и товаров</h2>
+</div>
+
 <div class="row">
     {% for p in products %}
     <div class="col-md-4 mb-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-success">{{ p.name }}</h5>
-                <p class="card-text text-muted small">{{ p.description }}</p>
-                <h4 class="fw-bold">{{ p.price }} ₸</h4>
+        <div class="card h-100 shadow-sm border-0">
+            <div class="bg-secondary text-white d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 8px 8px 0 0;">
+                <span class="fs-1">💪</span>
             </div>
-            <div class="card-footer bg-white border-top-0">
-                <a href="/product/{{ p.id }}" class="btn btn-outline-success w-100">Подробнее</a>
+            <div class="card-body">
+                <h5 class="card-title text-success fw-bold">{{ p.name }}</h5>
+                <p class="card-text text-muted small">{{ p.description[:60] }}...</p>
+                <h4 class="fw-bold mt-3">{{ p.price }} ₸</h4>
+            </div>
+            <div class="card-footer bg-white border-top-0 pb-3">
+                <a href="/product/{{ p.id }}" class="btn btn-outline-secondary w-100 mb-2">Детали</a>
+                <!-- ФОРМА КНОПКИ КУПИТЬ -->
+                <form method="post" action="/add-to-plan/{{ p.id }}">
+                    <button type="submit" class="btn btn-success w-100">Добавить в план</button>
+                </form>
             </div>
         </div>
     </div>
-    {% else %}
-    <div class="alert alert-warning">В каталоге пока нет программ.</div>
     {% endfor %}
 </div>
 {% endblock %}

@@ -10,12 +10,11 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-success mb-4">
     <div class="container">
         <a class="navbar-brand" href="/">🏋️ Health System</a>
-        <div class="navbar-nav ms-auto">
+                   <div class="navbar-nav ms-auto">
             {% if request.cookies.get('access_token') %}
                 <a class="nav-link" href="/">Дневник</a>
-                <a class="nav-link" href="/profile">Мой профиль</a>
-                <a class="nav-link" href="/catalog">Каталог программ</a>
-                <a class="nav-link text-warning" href="/logout">Выйти</a>
+                <a class="nav-link" href="/profile">Моя статистика</a>
+                <a class="nav-link text-white" href="/logout">Выйти</a>
             {% else %}
                 <a class="nav-link" href="/login-page">Вход</a>
                 <a class="nav-link" href="/register-page">Регистрация</a>

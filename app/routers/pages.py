@@ -115,3 +115,42 @@ def page_logout():
     response = RedirectResponse(url="/login-page", status_code=status.HTTP_303_SEE_OTHER)
     response.delete_cookie("access_token")
     return response
+
+@router.get("/product/{product_id}", response_class=HTMLResponse)
+def page_product(product_id: int, request: Request, db: Session = Depends(get_db)):
+    user = _get_user_from_cookie(request, db)
+    if not user:
+        return RedirectResponse(url="/login-page", status_code=status.HTTP_303_SEE_OTHER)
+        
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        return HTMLResponse("<h1 class='text-center mt-5'>Товар не найден</h1>", status_code=404)
+        
+    return templates.TemplateResponse("product.html", {"request": request, "product": product, "user": user})
+
+@router.post("/add-to-plan/{product_id}")
+def add_to_plan(product_id: int, request: Request, db: Session = Depends(get_db)):
+    user = _get_user_from_cookie(request, db)
+    if not user:
+        return RedirectResponse(url="/login-page", status_code=status.HTTP_303_SEE_OTHER)
+
+    # Ищем, есть ли уже этот товар в корзине
+    item = db.query(CartItem).filter(CartItem.user_id == user.id, CartItem.product_id == product_id).first()
+    if item:
+        item.quantity += 1
+    else:
+        db.add(CartItem(user_id=user.id, product_id=product_id, quantity=1))
+    
+    db.commit()
+    return RedirectResponse(url="/cart-page", status_code=status.HTTP_303_SEE_OTHER)
+
+@router.get("/cart-page", response_class=HTMLResponse)
+def page_cart(request: Request, db: Session = Depends(get_db)):
+    user = _get_user_from_cookie(request, db)
+    if not user:
+        return RedirectResponse(url="/login-page", status_code=status.HTTP_303_SEE_OTHER)
+
+    cart_items = db.query(CartItem).filter(CartItem.user_id == user.id).all()
+    total = sum(item.product.price * item.quantity for item in cart_items)
+    
+    return templates.TemplateResponse("cart.html", {"request": request, "user": user, "cart_items": cart_items, "total": total})
