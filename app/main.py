@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from app.database import Base, engine
 from app import models  # noqa: F401
-from app.routers import categories, products
+from app.routers import auth, categories, products
 
 app = FastAPI(
     title="Система контроля массы тела и показателей здоровья",
@@ -12,7 +12,7 @@ app = FastAPI(
 
 Base.metadata.create_all(bind=engine)
 
-# Подключаем роутеры
+app.include_router(auth.router)
 app.include_router(categories.router)
 app.include_router(products.router)
 
